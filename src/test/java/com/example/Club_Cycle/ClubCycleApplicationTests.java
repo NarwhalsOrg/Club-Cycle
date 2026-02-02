@@ -1,0 +1,15 @@
+package com.example.Club_Cycle;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
+
+@Import(TestcontainersConfiguration.class)
+@SpringBootTest
+class ClubCycleApplicationTests {
+
+	@Test
+	void contextLoads() {
+	}
+
+}
