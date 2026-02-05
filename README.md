@@ -272,7 +272,7 @@ We welcome:
 * Refactoring & performance improvements ⚡
 
 📄 Contribution Guidelines
-👉 [CONTRIBUTING.md](./docs/CONTRIBUTING.md)
+👉 [CONTRIBUTING.md](`./docs/CONTRIBUTING.md`)
 
 ---
 
