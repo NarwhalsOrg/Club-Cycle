@@ -30,7 +30,7 @@ public class UserModel {
 
 
     @NotBlank(message = "UserName is required")
-    @UniqueElements(message = "UserName Should ve Unique")
+    @UniqueElements(message = "UserName Should be Unique")
     @Size(min = 3, max = 50)
     @Indexed(unique = true)
     private String username;
@@ -41,7 +41,7 @@ public class UserModel {
     private String email;
 
 
-    @NotBlank
+    
     private String password;
     private String refreshToken;
     private String designation;

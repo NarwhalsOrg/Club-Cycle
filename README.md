@@ -1,11 +1,4 @@
-Nice progress 👌
-I’ve **cleaned grammar, fixed typos, removed duplication, corrected step order, aligned tech stack, and made it README-ready** while keeping your intent intact.
-
-Below is a **complete, corrected, and professional version** you can directly replace your README with.
-
----
-
-# 🚴‍♂️ Club-Cycle
+# Club-Cycle
 
 **Club Operations Automation System – Backend**
 
@@ -14,7 +7,7 @@ The project follows **production-grade architecture, security practices, and CI/
 
 ---
 
-## 📁 Project Structure
+## Project Structure
 
 **Standard layered architecture (production-friendly)**
 
@@ -54,7 +47,7 @@ com.example.clubcycle
 
 ---
 
-## 🛠️ Development Roadmap
+## Development Roadmap
 
 ---
 
@@ -75,7 +68,7 @@ com.example.clubcycle
 * CI/CD integration
 
 📄 Documentation
-👉 [Step 01 – GitHub Setup](./docs/step01.md)
+ [Step 01 – GitHub Setup](./docs/step01.md)
 
 ---
 
@@ -85,14 +78,11 @@ com.example.clubcycle
 * Configure base dependencies
 * Define initial project structure
 
-🌐 Project Generator
-👉 [https://spring.io/](https://spring.io/)
+Project Generator [https://spring.io/](https://spring.io/)
 
-📦 Dependency Reference
-👉 [https://mvnrepository.com/](https://mvnrepository.com/)
+Dependency Reference [https://mvnrepository.com/](https://mvnrepository.com/)
 
-📄 Documentation
-👉 [Step 02 – Spring Boot Setup](./docs/step02.md)
+Documentation [Step 02 – Spring Boot Setup](./docs/step02.md)
 
 ---
 
@@ -113,8 +103,7 @@ Define API contracts **before implementation**.
 * Reduced miscommunication
 * Easier testing & maintenance
 
-📄 Documentation
-👉 [Step 03 – Contract-Driven API](./docs/step03.md)
+Documentation [Step 03 – Contract-Driven API](./docs/step03.md)
 
 ---
 
@@ -130,8 +119,7 @@ Identify entities:
 
 Define relationships and normalize schema.
 
-📄 Documentation
-👉 `docs/step04-er-diagram.md`
+Documentation [Step 04 – ER_DIAGRAM](./docs/step04-er-diagram.md)
 
 ---
 
@@ -146,8 +134,7 @@ Includes:
 * `Dockerfile`
 * `docker-compose.yml`
 
-📄 Documentation
-👉 `docs/step05-docker-setup.md`
+Documentation `docs/step05-docker-setup.md`
 
 ---
 
@@ -162,8 +149,7 @@ Testing includes:
 * Repository tests
 * Integration tests (Controller layer)
 
-📄 Documentation
-👉 `docs/step06-tdd.md`
+Documentation `docs/step06-tdd.md`
 
 ---
 
@@ -177,8 +163,7 @@ Includes:
 * CORS configuration
 * Request rate limiting
 
-📄 Documentation
-👉 `docs/step07-security.md`
+Documentation `docs/step07-security.md`
 
 ---
 
@@ -188,12 +173,11 @@ Includes:
 * Use `application.yml` & profile-based configs
 * Separate environments:
 
-    * `dev`
-    * `test`
-    * `prod`
+  * `dev`
+  * `test`
+  * `prod`
 
-📄 Documentation
-👉 `docs/step08-env-config.md`
+Documentation `docs/step08-env-config.md`
 
 ---
 
@@ -204,8 +188,7 @@ Includes:
 * Configure firewall & Nginx (optional)
 * Deploy application securely
 
-📄 Documentation
-👉 `docs/step09-vps-deployment.md`
+Documentation `docs/step09-vps-deployment.md`
 
 ---
 
@@ -218,8 +201,7 @@ Automated pipeline for:
 * Docker image creation
 * Deployment to VPS
 
-📄 Documentation
-👉 `docs/step10-github-actions.md`
+Documentation `docs/step10-github-actions.md`
 
 ---
 
@@ -229,12 +211,11 @@ Automated pipeline for:
 * Enforced via CI pipeline
 * Prevents broken builds in production
 
-📄 Documentation
-👉 `docs/step11-ci-test-check.md`
+Documentation `docs/step11-ci-test-check.md`
 
 ---
 
-## 🚀 Tech Stack
+## Tech Stack
 
 * **Java 25**
 * **Spring Boot**
@@ -251,7 +232,7 @@ Automated pipeline for:
 
 ---
 
-## 📌 Future Enhancements
+## Future Enhancements
 
 * Role-Based Access Control (Admin / Member)
 * Advanced Event & Membership management
@@ -262,24 +243,77 @@ Automated pipeline for:
 
 ---
 
-## 🤝 Contributing to Club-Cycle
+## Contributing to Club-Cycle
 
 We welcome:
 
-* Bug fixes 🐞
-* Feature enhancements ✨
-* Documentation improvements 📚
-* Refactoring & performance improvements ⚡
+* Bug fixes 
+* Feature enhancements 
+* Documentation improvements 
+* Refactoring & performance improvements
 
-📄 Contribution Guidelines
-👉 [CONTRIBUTING.md](`./docs/CONTRIBUTING.md`)
+Contribution Guidelines [CONTRIBUTING.md](`./docs/CONTRIBUTING.md`)
 
 ---
+
+
+## How to run project
+### Using Docker (Single Container)
+
+#### Build the image
+
+```bash
+docker build -t my-app .
+```
+
+For development Dockerfile:
+
+```bash
+docker build -t my-app -f Dockerfile.dev .
+```
+
+#### Run the container
+
+```bash
+docker run -p 3000:3000 my-app
+```
+
+#### Run in detached mode
+
+```bash
+docker run -d -p 3000:3000 my-app
+```
+
+---
+
+## Using Docker Compose
+
+### Build and start services
+
+```bash
+docker compose up --build
+```
+
+### Run in background
+
+```bash
+docker compose up --build -d
+```
+
+
+## Access points Localhost
+- For accessing the API in localhost `http://localhost:8080/`.
+- For accessing the API in Swagger UI `http://localhost:8080/docs`
+
+
+## Accessing Over Cloud
+- For Using API `https://clubcycle.narwhals.sbs`.
+- For accessing the API in Swagger UI `https://clubcycle.narwhals.sbs`.
+
 
 ## 👥 Team Members
-
+* **MD Auranzeb Khan - Public Relation Manager
 * **Vibhu Sahu** – Backend Developer & Project Lead
-  
-
+* **Aryan Sharma - Cloud Opration & RND
+* **Sharavana Ragav S- Frontend Developer
 ---
-

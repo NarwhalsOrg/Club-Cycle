@@ -4,6 +4,8 @@ import com.example.Club_Cycle.dto.CreateUserRequest;
 import com.example.Club_Cycle.dto.UserResponse;
 import com.example.Club_Cycle.model.UserModel;
 import com.example.Club_Cycle.service.UserService;
+
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -15,6 +17,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/user")
 @RequiredArgsConstructor
+@Tag(name = "User API", description = "Endpoints for managing users in the Club Cycle application")
 public class UserController {
 
     private final UserService userService;
