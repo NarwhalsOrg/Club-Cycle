@@ -12,6 +12,11 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+      
+      - name: Clean up Docker images and containers
+        run: |
+          docker system prune -af
+          rm -rf /var/lib/docker/containers/*
 
       - name: Deploy to VPS via SSH
         uses: appleboy/ssh-action@v1.0.3
