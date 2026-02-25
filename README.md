@@ -247,17 +247,17 @@ Documentation `docs/step11-ci-test-check.md`
 
 We welcome:
 
-* Bug fixes 
-* Feature enhancements 
-* Documentation improvements 
+* Bug fixes
+* Feature enhancements
+* Documentation improvements
 * Refactoring & performance improvements
 
 Contribution Guidelines [CONTRIBUTING.md](`./docs/CONTRIBUTING.md`)
 
 ---
 
-
 ## How to run project
+
 ### Using Docker (Single Container)
 
 #### Build the image
@@ -300,20 +300,21 @@ docker compose up --build
 docker compose up --build -d
 ```
 
-
 ## Access points Localhost
+
 - For accessing the API in localhost `http://localhost:8080/`.
 - For accessing the API in Swagger UI `http://localhost:8080/docs`
 
-
 ## Accessing Over Cloud
+
 - For Using API `https://clubcycle.narwhals.sbs`.
-- For accessing the API in Swagger UI `https://clubcycle.narwhals.sbs`.
+- For accessing the API in Swagger UI `https://clubcycle.narwhals.sbs`/docs.
 
+## Team Members
 
-## 👥 Team Members
-* **MD Auranzeb Khan - Public Relation Manager
+* **MD Auranzeb Khan** - Public Relation Manager
 * **Vibhu Sahu** – Backend Developer & Project Lead
-* **Aryan Sharma - Cloud Opration & RND
-* **Sharavana Ragav S- Frontend Developer
+* **Aryan Sharma** - Cloud Opration & RND
+* **Sharavana Ragav** S- Frontend Developer
+
 ---
