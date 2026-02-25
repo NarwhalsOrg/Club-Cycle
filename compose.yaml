@@ -31,6 +31,7 @@ services:
       retries: 5
     networks:
       - club-net
+    restart: unless-stopped
 
   app:
     build: .
@@ -45,6 +46,9 @@ services:
       JAVA_OPTS: -Dspring.data.mongodb.uri=mongodb://admin:password@mongo:27017/club_cycle?authSource=admin
     networks:
       - club-net
+    restart: unless-stopped
+
+
 networks:
   club-net:
     driver: bridge
