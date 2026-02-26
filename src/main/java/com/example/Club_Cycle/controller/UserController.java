@@ -17,10 +17,13 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/user")
 @RequiredArgsConstructor
+@CrossOrigin(origins = "*") // Allow CORS for all origins (adjust as needed)
 @Tag(name = "User API", description = "Endpoints for managing users in the Club Cycle application")
 public class UserController {
 
     private final UserService userService;
+
+
 
     @GetMapping("/")
     public String helloWorld() {
