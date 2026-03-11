@@ -1,0 +1,64 @@
+version: "3.9"
+
+services:
+  mongo:
+    image: mongo:6.0
+    container_name: club-mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+      - mongo_config:/data/configdb
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: password
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "mongosh",
+          "--username",
+          "admin",
+          "--password",
+          "password",
+          "--authenticationDatabase",
+          "admin",
+          "--eval",
+          "db.adminCommand('ping')",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - club-net
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: club-cycle
+    volumes:
+      - .:/app
+      - maven_cache:/root/.m2
+    ports:
+      - "8080:8080"
+      - "5005:5005"
+    environment:
+      SPRING_DATA_MONGODB_URI: mongodb://admin:password@mongo:27017/club_cycle?authSource=admin
+    depends_on:
+      mongo:
+        condition: service_healthy
+    networks:
+      - club-net
+
+networks:
+  club-net:
+    driver: bridge
+
+volumes:
+  mongo_data:
+    driver: local
+  mongo_config:
+    driver: local
+  maven_cache:
+    driver: local
