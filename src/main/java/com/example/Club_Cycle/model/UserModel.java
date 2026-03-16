@@ -4,7 +4,6 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.hibernate.validator.constraints.UniqueElements;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.LastModifiedDate;
@@ -30,7 +29,6 @@ public class UserModel {
 
 
     @NotBlank(message = "UserName is required")
-    @UniqueElements(message = "UserName Should be Unique")
     @Size(min = 3, max = 50)
     @Indexed(unique = true)
     private String username;

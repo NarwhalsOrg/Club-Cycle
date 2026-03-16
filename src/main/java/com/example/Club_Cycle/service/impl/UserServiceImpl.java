@@ -9,10 +9,10 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Optional;
 
-
 @Service
 @RequiredArgsConstructor
-public class UserServiceImpl implements UserService {private final UserRepository userRepository;
+public class UserServiceImpl implements UserService {
+    private final UserRepository userRepository;
 
     @Override
     public UserModel createUser(UserModel user) {
@@ -51,9 +51,12 @@ public class UserServiceImpl implements UserService {private final UserRepositor
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
         existing.setName(user.getName());
+        existing.setUsername(user.getUsername());
+        existing.setEmail(user.getEmail());
         existing.setDesignation(user.getDesignation());
         existing.setDescription(user.getDescription());
         existing.setRole(user.getRole());
+        existing.setPassword(user.getPassword());
 
         return userRepository.save(existing);
     }

@@ -1,22 +1,30 @@
 package com.example.Club_Cycle.controller;
 
 import com.example.Club_Cycle.dto.CreateUserRequest;
+import com.example.Club_Cycle.dto.UpdateUserRequest;
 import com.example.Club_Cycle.dto.UserResponse;
 import com.example.Club_Cycle.model.UserModel;
 import com.example.Club_Cycle.service.UserService;
-
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
-
 
 @RestController
 @RequestMapping("/api/user")
 @RequiredArgsConstructor
+@CrossOrigin(origins = "*")
 @Tag(name = "User API", description = "Endpoints for managing users in the Club Cycle application")
 public class UserController {
 
@@ -33,14 +41,13 @@ public class UserController {
                 .name(request.name())
                 .username(request.username())
                 .email(request.email())
-                .password(request.password()) // hash later
+                .password(request.password())
                 .designation(request.designation())
                 .description(request.description())
                 .role(request.role())
                 .build();
 
         UserModel saved = userService.createUser(user);
-
         return ResponseEntity.ok(mapToResponse(saved));
     }
 
@@ -59,17 +66,12 @@ public class UserController {
                 .toList();
     }
 
-    @PutMapping("/update")
-    public ResponseEntity<UserResponse> updateUser(@Valid @RequestBody CreateUserRequest request) {
-        // For testing, we'll update the last created user
-        List<UserModel> users = userService.getAllUsers();
-        if (users.isEmpty()) {
-            return ResponseEntity.notFound().build();
-        }
-        
-        UserModel lastUser = users.getLast();
-        UserModel updated = userService.updateUser(lastUser.getId(), 
-            UserModel.builder()
+    @PutMapping("/{id}")
+    public ResponseEntity<UserResponse> updateUser(
+            @PathVariable String id,
+            @Valid @RequestBody UpdateUserRequest request
+    ) {
+        UserModel updated = userService.updateUser(id, UserModel.builder()
                 .name(request.name())
                 .username(request.username())
                 .email(request.email())
@@ -78,7 +80,7 @@ public class UserController {
                 .description(request.description())
                 .role(request.role())
                 .build());
-        
+
         return ResponseEntity.ok(mapToResponse(updated));
     }
 
@@ -102,4 +104,3 @@ public class UserController {
         );
     }
 }
-
