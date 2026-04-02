@@ -5,7 +5,7 @@ WORKDIR /app
 # Copy only pom first (better caching)
 COPY pom.xml .
 
-RUN mvn dependency:go-offline
+RUN mvn dependency:resolve -DincludeScope=compile
 
 # Copy source
 COPY src ./src
