@@ -2,6 +2,7 @@ package com.ClubCycle.ClubCycle.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -12,6 +13,7 @@ import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
 @EnableWebSecurity
+@EnableMethodSecurity(prePostEnabled = true)
 public class SecurityConfig {
 
     private final CustomCorsConfiguration customCorsConfiguration;
@@ -26,11 +28,13 @@ public class SecurityConfig {
         "/v3/api-docs/**",
         "/v3/api-docs.yaml",
         "/swagger-resources/**",
-        "/webjars/**"
+            "/webjars/**",
+                "/docs"
     };
 
     private static final String[] PUBLIC_ENDPOINTS = {
         "/api/auth/**",
+        "/api/roles/all",
         "/"
     };
 
@@ -45,7 +49,7 @@ public class SecurityConfig {
             .authorizeHttpRequests(req -> req
                 .requestMatchers(SWAGGER_WHITELIST).permitAll()
                 .requestMatchers(PUBLIC_ENDPOINTS).permitAll()
-                .anyRequest().permitAll()   // Change to .authenticated() when JWT is ready
+                .anyRequest().authenticated()
             );
 
         return http.build();

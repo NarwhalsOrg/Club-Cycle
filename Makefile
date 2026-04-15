@@ -17,7 +17,7 @@ stop-development: ## Stop the development docker container.
 # Staging environment
 .PHONY: build-staging
 build-staging: ## Build the staging docker image.
-	docker compose -f $(CURDIR)/docker/staging/compose.yaml build
+	docker compose -f $(CURDIR)/docker/staging/compose.yaml build ---no-cache
 
 .PHONY: start-staging
 start-staging: ## Start the staging docker container.

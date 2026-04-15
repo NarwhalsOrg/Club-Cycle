@@ -6,6 +6,7 @@ import java.util.UUID;
 
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -133,6 +134,7 @@ public class UserController {
 
     @Operation(summary = "Update user", description = "Update an existing user by their unique ID.")
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN') or #id == authentication.principal.id")
     public ResponseEntity<UserResponseDto> updateUser(@PathVariable UUID id, @Valid @RequestBody UserDto user) {
         Optional<UserResponseDto> updated = userService.updateUser(id, user);
 
@@ -148,8 +150,9 @@ public class UserController {
                 .body(updated.get());
     }
 
-    @Operation(summary = "Delete user", description = "Delete a user by their unique ID.")
+    @Operation(summary = "Delete user", description = "Delete a user by their unique ID. Admin only.")
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> deleteUser(@PathVariable UUID id) {
         boolean deleted = userService.deleteUser(id);
 

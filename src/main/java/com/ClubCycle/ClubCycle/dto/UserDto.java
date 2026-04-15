@@ -19,4 +19,11 @@ public class UserDto {
     @Size(min = 8, message = "Password must be at least 8 characters")
     private String password;
 
+    /**
+     * Optional role for registration.
+     * Valid values: USER (default), CLUB_ADMIN
+     * If not provided, defaults to USER (basic user)
+     */
+    private String role;
+
 }

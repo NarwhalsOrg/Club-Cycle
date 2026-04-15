@@ -1,6 +1,9 @@
 package com.ClubCycle.ClubCycle.dto;
 
+import java.util.Set;
 import java.util.UUID;
+
+import com.ClubCycle.ClubCycle.entity.RoleEnum;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -15,5 +18,7 @@ public record UserResponseDto(
        
     @Email(message = "Email should be valid")
     @NotBlank(message = "Email cannot be blank")
-    String email
+    String email,
+
+    Set<RoleEnum> roles
 ) {}

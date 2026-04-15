@@ -1,0 +1,105 @@
+# Variables
+@url = http://localhost:8080
+@token = your_access_token_here
+@refreshToken = your_refresh_token_here
+@userId = your_user_id_here
+
+
+# ========================================
+# HEALTH CHECK
+# ========================================
+
+### Health check
+GET {{url}}/
+
+
+# ========================================
+# AUTHENTICATION ENDPOINTS
+# ========================================
+
+### Register new BASIC USER
+POST {{url}}/api/users/create
+Content-Type: application/json
+
+{
+  "username": "johndoe",
+  "email": "john@example.com",
+  "password": "password123"
+}
+
+### Register new CLUB ADMINISTRATOR
+POST {{url}}/api/users/create
+Content-Type: application/json
+
+{
+  "username": "clubadmin",
+  "email": "admin@example.com",
+  "password": "password123",
+  "role": "CLUB_ADMIN"
+}
+
+### Login user
+POST {{url}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "john@example.com",
+  "password": "password123"
+}
+
+### Refresh access token
+POST {{url}}/api/auth/refresh
+Content-Type: application/json
+{
+  "refreshToken": "{{refreshToken}}"
+}
+
+### Logout user
+POST {{url}}/api/auth/logout
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refreshToken}}"
+}
+
+
+# ========================================
+# USER MANAGEMENT ENDPOINTS
+# ========================================
+
+### Get all users
+GET {{url}}/api/users/all
+Authorization: Bearer {{token}}
+
+### Get user by ID
+GET {{url}}/api/users/{{userId}}
+Authorization: Bearer {{token}}
+
+### Get user by email
+GET {{url}}/api/users/email?email=john@example.com
+Authorization: Bearer {{token}}
+
+### Get user by username
+GET {{url}}/api/users/username?username=johndoe
+Authorization: Bearer {{token}}
+
+### Update user
+PUT {{url}}/api/users/{{userId}}
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "username": "johndoe_updated",
+  "email": "john_updated@example.com",
+  "password": "newpassword123"
+}
+
+### Delete user (ADMIN only)
+DELETE {{url}}/api/users/{{userId}}
+Authorization: Bearer {{token}}
+
+### Check if email exists
+GET {{url}}/api/users/exists/email?email=john@example.com
+
+### Check if username exists
+GET {{url}}/api/users/exists/username?username=johndoe

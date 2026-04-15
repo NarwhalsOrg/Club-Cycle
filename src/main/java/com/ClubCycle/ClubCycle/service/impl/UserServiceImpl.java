@@ -9,9 +9,11 @@ import org.springframework.stereotype.Service;
 
 import com.ClubCycle.ClubCycle.dto.UserDto;
 import com.ClubCycle.ClubCycle.dto.UserResponseDto;
+import com.ClubCycle.ClubCycle.entity.RoleEnum;
 import com.ClubCycle.ClubCycle.entity.UserEntity;
 import com.ClubCycle.ClubCycle.mapper.UserMapper;
 import com.ClubCycle.ClubCycle.repositry.UserRepositry;
+import com.ClubCycle.ClubCycle.service.RoleService;
 import com.ClubCycle.ClubCycle.service.UserService;
 
 
@@ -22,12 +24,14 @@ public class UserServiceImpl implements UserService {
     private final UserMapper mapper;
     private final UserRepositry repositry;
     private final PasswordEncoder passwordEncoder;
+    private final RoleService roleService;
 
     // Constructor injection (removed @Autowired — not needed on constructor)
-    public UserServiceImpl(UserMapper mapper, UserRepositry repositry, PasswordEncoder passwordEncoder) {
+    public UserServiceImpl(UserMapper mapper, UserRepositry repositry, PasswordEncoder passwordEncoder, RoleService roleService) {
         this.mapper = mapper;
         this.repositry = repositry;
         this.passwordEncoder = passwordEncoder;
+        this.roleService = roleService;
     }
 
     @Override
@@ -46,6 +50,31 @@ public class UserServiceImpl implements UserService {
 
         // Save the user entity to the database
         UserEntity saveEntity = repositry.save(userEntity);
+
+        // Determine which role to assign
+        RoleEnum roleToAssign = RoleEnum.USER; // Default role
+        
+        // If a role is specified in the DTO, use it (currently supports CLUB_ADMIN)
+        if (user.getRole() != null && !user.getRole().isBlank()) {
+            try {
+                roleToAssign = RoleEnum.valueOf(user.getRole().toUpperCase());
+                // Validate that only allowed roles can be self-assigned during registration
+                if (roleToAssign != RoleEnum.USER && roleToAssign != RoleEnum.CLUB_ADMIN) {
+                    roleToAssign = RoleEnum.USER; // Fallback to USER if invalid role
+                }
+            } catch (IllegalArgumentException e) {
+                System.err.println("Warning: Invalid role provided: " + user.getRole() + ". Defaulting to USER");
+                roleToAssign = RoleEnum.USER;
+            }
+        }
+
+        // Assign role to new user
+        try {
+            roleService.assignRoleToUser(saveEntity.getId(), roleToAssign);
+        } catch (Exception e) {
+            // If role assignment fails, log it but don't fail the user creation
+            System.err.println("Warning: Could not assign " + roleToAssign + " role to user: " + e.getMessage());
+        }
 
         // Convert the saved entity back to a response DTO and return it
         return Optional.of(mapper.toResponseDto(saveEntity));

@@ -14,7 +14,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.ClubCycle.ClubCycle.dto.LoginRequest;
-import com.ClubCycle.ClubCycle.dto.LoginResponse;
 import com.ClubCycle.ClubCycle.dto.RefreshTokenRequest;
 import com.ClubCycle.ClubCycle.dto.TokenResponse;
 import com.ClubCycle.ClubCycle.entity.UserEntity;
