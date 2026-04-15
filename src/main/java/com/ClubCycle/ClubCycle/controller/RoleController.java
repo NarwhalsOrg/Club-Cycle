@@ -17,7 +17,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.ClubCycle.ClubCycle.entity.RoleEntity;
 import com.ClubCycle.ClubCycle.entity.RoleEnum;
-import com.ClubCycle.ClubCycle.service.RoleService;import com.ClubCycle.ClubCycle.exception.BadRequestException;
+import com.ClubCycle.ClubCycle.service.RoleService;
+import com.ClubCycle.ClubCycle.exception.BadRequestException;
+
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
@@ -75,7 +77,6 @@ public class RoleController {
             throw new BadRequestException("Error removing role: " + e.getMessage());
         }
     }
-}
 
     /**
      * Get user roles
