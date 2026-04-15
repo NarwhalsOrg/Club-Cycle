@@ -22,7 +22,7 @@ jobs:
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           port: ${{ secrets.PORT }}
           script: |
-            cd ~/Payouts-FrontE
+            cd ~/ClubCycle
             git pull origin main
-            
-            docker compose up -d
+            make build-staging
+            make start-staging
