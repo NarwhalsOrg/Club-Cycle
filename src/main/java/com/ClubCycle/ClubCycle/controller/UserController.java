@@ -20,6 +20,8 @@ import org.springframework.web.bind.annotation.RestController;
 import com.ClubCycle.ClubCycle.dto.UserDto;
 import com.ClubCycle.ClubCycle.dto.UserResponseDto;
 import com.ClubCycle.ClubCycle.service.UserService;
+import com.ClubCycle.ClubCycle.exception.ResourceNotFoundException;
+import com.ClubCycle.ClubCycle.exception.ConflictException;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -52,10 +54,7 @@ public class UserController {
         Optional<UserResponseDto> created = userService.createUser(user);
 
         if (created.isEmpty()) {
-            return ResponseEntity
-                    .status(409)  // 409 Conflict — user already exists
-                    .headers(jsonHeaders())
-                    .build();
+            throw new ConflictException("User already exists with this email or username");
         }
 
         return ResponseEntity
@@ -87,9 +86,7 @@ public class UserController {
         Optional<UserResponseDto> user = userService.getUserById(id);
 
         if (user.isEmpty()) {
-            return ResponseEntity
-                    .notFound()
-                    .build();
+            throw new ResourceNotFoundException("User", id);
         }
 
         return ResponseEntity
@@ -104,9 +101,7 @@ public class UserController {
         Optional<UserResponseDto> user = userService.getUserByEmail(email);
 
         if (user.isEmpty()) {
-            return ResponseEntity
-                    .notFound()
-                    .build();
+            throw new ResourceNotFoundException("User with email: " + email);
         }
 
         return ResponseEntity
@@ -121,9 +116,7 @@ public class UserController {
         Optional<UserResponseDto> user = userService.getUserByUsername(username);
 
         if (user.isEmpty()) {
-            return ResponseEntity
-                    .notFound()
-                    .build();
+            throw new ResourceNotFoundException("User with username: " + username);
         }
 
         return ResponseEntity
@@ -139,9 +132,7 @@ public class UserController {
         Optional<UserResponseDto> updated = userService.updateUser(id, user);
 
         if (updated.isEmpty()) {
-            return ResponseEntity
-                    .notFound()
-                    .build();
+            throw new ResourceNotFoundException("User", id);
         }
 
         return ResponseEntity
@@ -157,9 +148,7 @@ public class UserController {
         boolean deleted = userService.deleteUser(id);
 
         if (!deleted) {
-            return ResponseEntity
-                    .notFound()
-                    .build();
+            throw new ResourceNotFoundException("User", id);
         }
 
         return ResponseEntity

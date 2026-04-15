@@ -12,7 +12,7 @@ import com.ClubCycle.ClubCycle.entity.RoleEntity;
 import com.ClubCycle.ClubCycle.entity.RoleEnum;
 import com.ClubCycle.ClubCycle.entity.UserEntity;
 import com.ClubCycle.ClubCycle.repository.RoleRepository;
-import com.ClubCycle.ClubCycle.repositry.UserRepositry;
+import com.ClubCycle.ClubCycle.repository.UserRepositry;
 import com.ClubCycle.ClubCycle.service.RoleService;
 
 @Service

@@ -1,4 +1,4 @@
-package com.ClubCycle.ClubCycle.repositry;
+package com.ClubCycle.ClubCycle.repository;
 
 import java.util.Optional;
 // Java imports

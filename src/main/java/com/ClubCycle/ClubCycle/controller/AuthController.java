@@ -18,9 +18,11 @@ import com.ClubCycle.ClubCycle.dto.RefreshTokenRequest;
 import com.ClubCycle.ClubCycle.dto.TokenResponse;
 import com.ClubCycle.ClubCycle.entity.UserEntity;
 import com.ClubCycle.ClubCycle.entity.UserSessionEntity;
-import com.ClubCycle.ClubCycle.repositry.UserRepositry;
-import com.ClubCycle.ClubCycle.repositry.UserSessionRepository;
+import com.ClubCycle.ClubCycle.repository.UserRepositry;
+import com.ClubCycle.ClubCycle.repository.UserSessionRepository;
 import com.ClubCycle.ClubCycle.util.JwtUtil;
+import com.ClubCycle.ClubCycle.exception.BadRequestException;
+
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -46,22 +48,18 @@ public class AuthController {
 
     @Operation(summary = "Login user", description = "Authenticate user and receive access + refresh tokens.")
     @PostMapping("/login")
-    public ResponseEntity<?> login(@Valid @RequestBody LoginRequest loginRequest) {
+    public ResponseEntity<TokenResponse> login(@Valid @RequestBody LoginRequest loginRequest) {
         Optional<UserEntity> userOpt = userRepository.findByEmail(loginRequest.getEmail());
 
         if (userOpt.isEmpty()) {
-            return ResponseEntity
-                    .status(HttpStatus.UNAUTHORIZED)
-                    .body(Map.of("error", "Invalid email or password"));
+            throw new BadRequestException("Invalid email or password");
         }
 
         UserEntity user = userOpt.get();
 
         // Verify password
         if (!passwordEncoder.matches(loginRequest.getPassword(), user.getPassword())) {
-            return ResponseEntity
-                    .status(HttpStatus.UNAUTHORIZED)
-                    .body(Map.of("error", "Invalid email or password"));
+            throw new BadRequestException("Invalid email or password");
         }
 
         // Generate tokens
@@ -93,13 +91,11 @@ public class AuthController {
 
     @Operation(summary = "Refresh access token", description = "Get a new access token using refresh token.")
     @PostMapping("/refresh")
-    public ResponseEntity<?> refresh(@Valid @RequestBody RefreshTokenRequest refreshRequest) {
+    public ResponseEntity<TokenResponse> refresh(@Valid @RequestBody RefreshTokenRequest refreshRequest) {
         Optional<UserSessionEntity> sessionOpt = sessionRepository.findByRefreshToken(refreshRequest.getRefreshToken());
 
         if (sessionOpt.isEmpty() || sessionOpt.get().getIsRevoked()) {
-            return ResponseEntity
-                    .status(HttpStatus.UNAUTHORIZED)
-                    .body(Map.of("error", "Invalid or expired refresh token"));
+            throw new BadRequestException("Invalid or expired refresh token");
         }
 
         UserSessionEntity session = sessionOpt.get();
@@ -127,16 +123,14 @@ public class AuthController {
 
     @Operation(summary = "Logout user", description = "Revoke current session and refresh token.")
     @PostMapping("/logout")
-    public ResponseEntity<?> logout(@Valid @RequestBody RefreshTokenRequest refreshRequest) {
+    public ResponseEntity<Map<String, String>> logout(@Valid @RequestBody RefreshTokenRequest refreshRequest) {
         Optional<UserSessionEntity> sessionOpt = sessionRepository.findByRefreshToken(refreshRequest.getRefreshToken());
 
-        if (sessionOpt.isEmpty()) {
-            return ResponseEntity.ok(Map.of("message", "Logged out successfully"));
+        if (sessionOpt.isPresent()) {
+            UserSessionEntity session = sessionOpt.get();
+            session.setIsRevoked(true);
+            sessionRepository.save(session);
         }
-
-        UserSessionEntity session = sessionOpt.get();
-        session.setIsRevoked(true);
-        sessionRepository.save(session);
 
         return ResponseEntity.ok(Map.of("message", "Logged out successfully"));
     }

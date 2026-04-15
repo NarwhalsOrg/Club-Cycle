@@ -1,6 +1,7 @@
 package com.ClubCycle.ClubCycle.controller;
 
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
@@ -16,8 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.ClubCycle.ClubCycle.entity.RoleEntity;
 import com.ClubCycle.ClubCycle.entity.RoleEnum;
-import com.ClubCycle.ClubCycle.service.RoleService;
-
+import com.ClubCycle.ClubCycle.service.RoleService;import com.ClubCycle.ClubCycle.exception.BadRequestException;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
@@ -48,15 +48,14 @@ public class RoleController {
     @PostMapping("/assign")
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "Assign role to user", description = "Admin only - Assign a role to a user")
-    public ResponseEntity<?> assignRoleToUser(
+    public ResponseEntity<Map<String, String>> assignRoleToUser(
             @RequestParam UUID userId,
             @RequestParam RoleEnum roleEnum) {
         try {
             roleService.assignRoleToUser(userId, roleEnum);
-            return ResponseEntity.ok().body("Role assigned successfully");
+            return ResponseEntity.ok(Map.of("message", "Role assigned successfully"));
         } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                .body("Error assigning role: " + e.getMessage());
+            throw new BadRequestException("Error assigning role: " + e.getMessage());
         }
     }
 
@@ -66,17 +65,17 @@ public class RoleController {
     @DeleteMapping("/remove")
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "Remove role from user", description = "Admin only - Remove a role from a user")
-    public ResponseEntity<?> removeRoleFromUser(
+    public ResponseEntity<Map<String, String>> removeRoleFromUser(
             @RequestParam UUID userId,
             @RequestParam RoleEnum roleEnum) {
         try {
             roleService.removeRoleFromUser(userId, roleEnum);
-            return ResponseEntity.ok().body("Role removed successfully");
+            return ResponseEntity.ok(Map.of("message", "Role removed successfully"));
         } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                .body("Error removing role: " + e.getMessage());
+            throw new BadRequestException("Error removing role: " + e.getMessage());
         }
     }
+}
 
     /**
      * Get user roles
