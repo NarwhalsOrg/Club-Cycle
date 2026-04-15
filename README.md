@@ -12,37 +12,67 @@ The project follows **production-grade architecture, security practices, and CI/
 **Standard layered architecture (production-friendly)**
 
 ```shell
-com.example.clubcycle
 │
 ├── ClubCycleApplication.java
 │
 ├── config/                 # Security, Swagger, CORS, Beans
+│   ├── ApplicationStartupListener.java
+│   ├── CustomCorsConfiguration.java
+│   ├── SecurityConfig.java
+│   └── SwaggerConfig.java
 │
 ├── controller/             # REST controllers (API layer)
+│   ├── AuthController.java
+│   ├── HomeController.java
+│   ├── RoleController.java
 │   └── UserController.java
 │
 ├── service/                # Business logic
 │   ├── UserService.java
+│   ├── RoleService.java
 │   └── impl/
 │       └── UserServiceImpl.java
+│       └── RoleServiceImpl.java
+│
+├── Entity/                # Business logic
+│   ├── RoleEntity.java
+│   ├── RoleEnum.java
+│   ├── UserEntity.java
+│   └── UserSessionEntity.java
 │
 ├── repository/             # Data access layer
-│   └── UserRepository.java
+│   ├── RoleRepository.java
+│   ├── UserRepository.java
+│   └── UserSessionRepository.java
 │
 ├── model/                  # JPA / Mongo entities
 │   └── User.java
 │
 ├── dto/                    # Request / Response DTOs
-│   └── UserDto.java
+│   ├── LoginRequest.java
+│   ├── LoginResponse.java
+│   ├── RefreshTokenRequest.java
+│   ├── RoleDto.java
+│   ├── TokenResponse.java
+│   ├── UserDto.java
+│   └── UserResponseDto.java
 │
 ├── mapper/                 # Entity ↔ DTO mappers
 │   └── UserMapper.java
 │
-├── exception/              # Custom exceptions & handlers
-│   ├── GlobalExceptionHandler.java
-│   └── ResourceNotFoundException.java
+├── exception/
+│   ├── AppException.java               # Abstract base
+│   ├── ResourceNotFoundException.java  # 404
+│   ├── BadRequestException.java        # 400
+│   ├── ConflictException.java          # 409
+│   ├── GlobalExceptionHandler.java     # @RestControllerAdvice
+│   ├── ErrorResponse.java              # Response DTO
+│   └── ErrorCode.java                  # Enum (optional)
 │
 └── util/                   # Utility / helper classes
+    └── JwtUtil.java
+
+
 ```
 
 ---
@@ -255,7 +285,9 @@ We welcome:
 Contribution Guidelines [CONTRIBUTING.md](`./docs/CONTRIBUTING.md`)
 
 ---
+
 ## Running
+
 ---
 
 ### Development environment - for doing testing
@@ -268,6 +300,7 @@ make start-development
 Open [http://localhost:3001](http://localhost:3001/)
 
 ### Staging environment - for doing UAT testing
+
 ```
 make build-staging
 make start-staging
