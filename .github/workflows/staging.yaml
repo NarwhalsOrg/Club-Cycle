@@ -22,7 +22,7 @@ jobs:
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           port: ${{ secrets.PORT }}
           script: |
-            cd ~/ClubCycle
+            cd ~/Club-Cycle
             git pull origin main
             make build-staging
             make start-staging
