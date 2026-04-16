@@ -65,6 +65,7 @@ public class UserController {
 
     @Operation(summary = "Get all users", description = "Retrieve a list of all users in the system.")
     @GetMapping("/all")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<List<UserResponseDto>> getAllUsers() {
         Optional<List<UserResponseDto>> allUser = userService.getAllUsers();
 
