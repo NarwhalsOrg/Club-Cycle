@@ -26,4 +26,4 @@ services:
       POSTGRES_USER: myuser
       POSTGRES_PASSWORD: secret
     ports:
-      - "5432:5432"
+      - "5401:5432"

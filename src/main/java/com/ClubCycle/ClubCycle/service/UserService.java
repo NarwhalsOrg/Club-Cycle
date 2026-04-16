@@ -38,4 +38,10 @@ public interface UserService {
 
     boolean existsByUsername(String username);
 
+    /**
+     * Create a default admin user if it doesn't already exist
+     * This is called during application startup for data initialization
+     */
+    void createDefaultAdminUser();
+
 }

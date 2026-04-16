@@ -34,6 +34,7 @@ public class SecurityConfig {
 
     private static final String[] PUBLIC_ENDPOINTS = {
         "/api/auth/**",
+        "/api/users/create",
         "/api/roles/all",
         "/"
     };

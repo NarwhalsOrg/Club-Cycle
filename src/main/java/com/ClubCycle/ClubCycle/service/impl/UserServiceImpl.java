@@ -187,5 +187,44 @@ public class UserServiceImpl implements UserService {
         return repositry.existsByUsername(username);
     }
 
+    @Override
+    public void createDefaultAdminUser() {
+        // Default admin credentials
+        final String ADMIN_USERNAME = "admin";
+        final String ADMIN_EMAIL = "admin@clubcycle.com";
+        final String ADMIN_PASSWORD = "Admin@123456"; // Strong password - should be changed on first login
+
+        // Check if admin user already exists (idempotent)
+        if (repositry.existsByEmail(ADMIN_EMAIL) || repositry.existsByUsername(ADMIN_USERNAME)) {
+            System.out.println("✓ Default admin user already exists. Skipping creation.");
+            return;
+        }
+
+        try {
+            // Create admin user entity
+            UserEntity adminUser = new UserEntity();
+            adminUser.setUsername(ADMIN_USERNAME);
+            adminUser.setEmail(ADMIN_EMAIL);
+            adminUser.setPassword(passwordEncoder.encode(ADMIN_PASSWORD));
+
+            // Save admin user to database
+            UserEntity savedAdmin = repositry.save(adminUser);
+            System.out.println("✓ Default admin user created successfully");
+            System.out.println("  Username: " + ADMIN_USERNAME);
+            System.out.println("  Email: " + ADMIN_EMAIL);
+            System.out.println("  Password: " + ADMIN_PASSWORD + " (CHANGE THIS ON FIRST LOGIN!)");
+
+            // Assign ADMIN role to the admin user
+            try {
+                roleService.assignRoleToUser(savedAdmin.getId(), RoleEnum.ADMIN);
+                System.out.println("✓ ADMIN role assigned to default admin user");
+            } catch (Exception e) {
+                System.err.println("✗ Error assigning ADMIN role to default admin user: " + e.getMessage());
+            }
+        } catch (Exception e) {
+            System.err.println("✗ Error creating default admin user: " + e.getMessage());
+        }
+    }
+
 
 }

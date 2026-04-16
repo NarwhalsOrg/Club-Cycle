@@ -1,28 +1,40 @@
 # ========================================
 # ClubCycle API - Complete Testing Guide
 # ========================================
-
+# Base URL: http://localhost:8080
+# 
 # IMPORTANT: Update these variables after each successful response
+# Copy these from the API responses:
+# @accessToken     → from login response
+# @refreshToken    → from login response  
+# @userId          → from user creation/login response
+# 
+# Available roles: ADMIN, TEAM, CLUB_ADMIN, CLUB_MEMBER, USER
+# ========================================
+
 @url = http://localhost:8080
-@token = 
-@refreshToken = 
-@userId = 
-@basicUserEmail = john@example.com
-@clubAdminEmail = admin@example.com
+@accessToken = "eyJhbGciOiJIUzUxMiJ9.eyJ0eXBlIjoiYWNjZXNzIiwiZW1haWwiOiJqb2huQGV4YW1wbGUuY29tIiwidXNlcm5hbWUiOiJqb2huZG9lIiwic3ViIjoiam9obmRvZSIsImlhdCI6MTc3NjMxMDc4NywiZXhwIjoxNzc2MzExNjg3fQ.-rLdqJyrSPTrbYx041moOxu_3N-Nb1RyqR4tyWqZGgHfmA_8YQdl7T_rL11e2mho4RifQwKZUH419cFuDGDmzg"
+@refreshToken = "eyJhbGciOiJIUzUxMiJ9.eyJ0eXBlIjoicmVmcmVzaCIsInN1YiI6ImpvaG5kb2UiLCJpYXQiOjE3NzYzMTA3ODcsImV4cCI6MTc3NjkxNTU4N30.qPOLUixLICQnQdfQ6g9W7CGe-c0zBPgTu3GkNI0T-SgmmU_8oFt_ftnM5Mj8KPxpSvPcgJADfEgJsd4AaJRSXA"
+@userId = 54cbcf18-dc51-4b86-ab64-944ee3fccc89
+@userEmail = john@example.com
+@username = johndoe
+
+# "accessToken": "eyJhbGciOiJIUzUxMiJ9.eyJ0eXBlIjoiYWNjZXNzIiwiZW1haWwiOiJqb2huQGV4YW1wbGUuY29tIiwidXNlcm5hbWUiOiJqb2huZG9lIiwic3ViIjoiam9obmRvZSIsImlhdCI6MTc3NjMxMDc4NywiZXhwIjoxNzc2MzExNjg3fQ.-rLdqJyrSPTrbYx041moOxu_3N-Nb1RyqR4tyWqZGgHfmA_8YQdl7T_rL11e2mho4RifQwKZUH419cFuDGDmzg",
+# "refreshToken": "eyJhbGciOiJIUzUxMiJ9.eyJ0eXBlIjoicmVmcmVzaCIsInN1YiI6ImpvaG5kb2UiLCJpYXQiOjE3NzYzMTA3ODcsImV4cCI6MTc3NjkxNTU4N30.qPOLUixLICQnQdfQ6g9W7CGe-c0zBPgTu3GkNI0T-SgmmU_8oFt_ftnM5Mj8KPxpSvPcgJADfEgJsd4AaJRSXA",
 
 # ========================================
-# STEP 1: HEALTH CHECK
+# STEP 0: HEALTH CHECK
 # ========================================
 
-### 1. Health Check - Verify server is running
+### 0. Health Check - Verify server is running
 GET {{url}}/
 
 
 # ========================================
-# STEP 2: USER REGISTRATION (Public - No Auth Required)
+# STEP 1: USER REGISTRATION (Public - No Auth Required)
 # ========================================
 
-### 2a. Register BASIC USER - johndoe
+### 1a. Register Basic User - johndoe
 POST {{url}}/api/users/create
 Content-Type: application/json
 
@@ -32,28 +44,27 @@ Content-Type: application/json
   "password": "password123"
 }
 
-### 2b. Register CLUB ADMINISTRATOR - clubadmin
+### 1b. Register Club Admin - clubadmin
 POST {{url}}/api/users/create
 Content-Type: application/json
 
 {
   "username": "clubadmin",
   "email": "admin@example.com",
-  "password": "password123",
-  "role": "CLUB_ADMIN"
+  "password": "password123"
 }
 
-### 2c. Register another BASIC USER - testuser
+### 1c. Register Another User - testuser
 POST {{url}}/api/users/create
 Content-Type: application/json
 
 {
   "username": "testuser",
   "email": "test@example.com",
-  "password": "password123"
+  "password": "password456"
 }
 
-### 2d. Test Duplicate Email (Should fail with 409)
+### 1d. Test Duplicate Email (Should fail with 409 Conflict)
 POST {{url}}/api/users/create
 Content-Type: application/json
 
@@ -63,7 +74,7 @@ Content-Type: application/json
   "password": "password123"
 }
 
-### 2e. Test Invalid Email (Should fail with validation error)
+### 1e. Test Invalid Email Format (Should fail)
 POST {{url}}/api/users/create
 Content-Type: application/json
 
@@ -73,22 +84,23 @@ Content-Type: application/json
   "password": "password123"
 }
 
-### 2f. Test Short Password (Should fail - less than 8 chars)
+### 1f. Test Password Too Short (Less than 8 chars - Should fail)
 POST {{url}}/api/users/create
 Content-Type: application/json
 
 {
-  "username": "shortpass",
-  "email": "short@example.com",
-  "password": "short1"
+  "username": "weakpass",
+  "email": "weak@example.com",
+  "password": "pass123"
 }
 
 
 # ========================================
-# STEP 3: AUTHENTICATION - LOGIN (Public - No Auth Required)
+# STEP 2: AUTHENTICATION - LOGIN (Public - No Auth Required)
 # ========================================
+# Copy accessToken and refreshToken from response and save to variables above
 
-### 3a. Login Basic User - GET TOKEN
+### 2a. Login Basic User - johndoe
 POST {{url}}/api/auth/login
 Content-Type: application/json
 
@@ -97,7 +109,7 @@ Content-Type: application/json
   "password": "password123"
 }
 
-### 3b. Login Club Admin - GET TOKEN
+### 2b. Login Club Admin - clubadmin
 POST {{url}}/api/auth/login
 Content-Type: application/json
 
@@ -106,7 +118,16 @@ Content-Type: application/json
   "password": "password123"
 }
 
-### 3c. Test Invalid Credentials (Should fail)
+### 2c. Login Test User - testuser
+POST {{url}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "test@example.com",
+  "password": "password456"
+}
+
+### 2d. Test Invalid Credentials (Should fail - 400 Bad Request)
 POST {{url}}/api/auth/login
 Content-Type: application/json
 
@@ -115,7 +136,7 @@ Content-Type: application/json
   "password": "wrongpassword"
 }
 
-### 3d. Test Non-existent User (Should fail)
+### 2e. Test Non-existent Email (Should fail - 400 Bad Request)
 POST {{url}}/api/auth/login
 Content-Type: application/json
 
@@ -126,46 +147,56 @@ Content-Type: application/json
 
 
 # ========================================
-# STEP 4: USER EXISTENCE CHECK (Public - No Auth Required)
+# STEP 3: GET ALL AVAILABLE ROLES (Public - No Auth Required)
+# ========================================
+# This shows all roles initialized at application startup
+
+### 3. Get All Roles - No Auth Needed
+GET {{url}}/api/roles/all
+
+
+# ========================================
+# STEP 4: CHECK USER EXISTENCE (Public - No Auth Required)
 # ========================================
 
-### 4a. Check if email exists - YES
+### 4a. Check if Email Exists - YES
 GET {{url}}/api/users/exists/email?email=john@example.com
 
-### 4b. Check if email exists - NO
+### 4b. Check if Email Exists - NO
 GET {{url}}/api/users/exists/email?email=notfound@example.com
 
-### 4c. Check if username exists - YES
+### 4c. Check if Username Exists - YES
 GET {{url}}/api/users/exists/username?username=johndoe
 
-### 4d. Check if username exists - NO
+### 4d. Check if Username Exists - NO
 GET {{url}}/api/users/exists/username?username=notfound
 
 
 # ========================================
 # STEP 5: PROTECTED USER ENDPOINTS (Requires Auth Token)
 # ========================================
+# Set @accessToken variable with token from login before running these
 
-### 5a. Get all users (Protected - Requires Token)
+### 5a. Get All Users (Protected - Requires accessToken)
 GET {{url}}/api/users/all
-Authorization: Bearer {{token}}
+Authorization: Bearer {{accessToken}}
 
-### 5b. Get user by ID (Protected - Requires Token)
+### 5b. Get User by ID (Protected - Requires accessToken)
 GET {{url}}/api/users/{{userId}}
-Authorization: Bearer {{token}}
+Authorization: Bearer {{accessToken}}
 
-### 5c. Get user by email (Protected - Requires Token)
+### 5c. Get User by Email (Protected - Requires accessToken)
 GET {{url}}/api/users/email?email=john@example.com
-Authorization: Bearer {{token}}
+Authorization: Bearer {{accessToken}}
 
-### 5d. Get user by username (Protected - Requires Token)
+### 5d. Get User by Username (Protected - Requires accessToken)
 GET {{url}}/api/users/username?username=johndoe
-Authorization: Bearer {{token}}
+Authorization: Bearer {{accessToken}}
 
-### 5e. Update user profile (Protected - Requires Token)
+### 5e. Update User Profile (Protected - Requires accessToken)
 PUT {{url}}/api/users/{{userId}}
 Content-Type: application/json
-Authorization: Bearer {{token}}
+Authorization: Bearer {{accessToken}}
 
 {
   "username": "johndoe_updated",
@@ -173,16 +204,16 @@ Authorization: Bearer {{token}}
   "password": "newpassword456"
 }
 
-### 5f. Delete user - ADMIN ONLY (Should fail if token is not ADMIN)
+### 5f. Delete User (Protected - Requires accessToken)
 DELETE {{url}}/api/users/{{userId}}
-Authorization: Bearer {{token}}
+Authorization: Bearer {{accessToken}}
 
 
 # ========================================
-# STEP 6: TOKEN REFRESH (Public - But needs valid refresh token)
+# STEP 6: TOKEN REFRESH (Public - Needs Valid Refresh Token)
 # ========================================
 
-### 6a. Refresh Access Token
+### 6a. Refresh Access Token (Use refreshToken from login)
 POST {{url}}/api/auth/refresh
 Content-Type: application/json
 
@@ -190,20 +221,20 @@ Content-Type: application/json
   "refreshToken": "{{refreshToken}}"
 }
 
-### 6b. Test with Invalid Refresh Token (Should fail)
+### 6b. Test with Invalid Refresh Token (Should fail - 400 Bad Request)
 POST {{url}}/api/auth/refresh
 Content-Type: application/json
 
 {
-  "refreshToken": "invalid_refresh_token"
+  "refreshToken": "invalid_refresh_token_here"
 }
 
 
 # ========================================
-# STEP 7: LOGOUT (Public - But needs valid refresh token)
+# STEP 7: LOGOUT (Public - Needs Valid Refresh Token)
 # ========================================
 
-### 7a. Logout user
+### 7a. Logout User (Revokes refresh token)
 POST {{url}}/api/auth/logout
 Content-Type: application/json
 
@@ -211,7 +242,7 @@ Content-Type: application/json
   "refreshToken": "{{refreshToken}}"
 }
 
-### 7b. Try to refresh after logout (Should fail)
+### 7b. Try to Refresh After Logout (Should fail - token revoked)
 POST {{url}}/api/auth/refresh
 Content-Type: application/json
 
@@ -224,29 +255,76 @@ Content-Type: application/json
 # STEP 8: AUTHENTICATION ERROR TESTS
 # ========================================
 
-### 8a. Test Missing Auth Header (Should get 403 or 401)
+### 8a. Missing Auth Header (Should get 403 Forbidden)
 GET {{url}}/api/users/all
 
-### 8b. Test Invalid Token Format (Should get 403 or 401)
+### 8b. Invalid Token Format (Should get 403 Forbidden)
 GET {{url}}/api/users/all
-Authorization: Bearer invalid_token_here
+Authorization: Bearer invalid_token_format_here
 
-### 8c. Test Expired Token (After logout or expiration - Should get 403 or 401)
+### 8c. Expired Token (Should get 403 Forbidden)
 GET {{url}}/api/users/all
-Authorization: Bearer {{token}}
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c
 
 
 # ========================================
-# STEP 9: ROLE MANAGEMENT ENDPOINTS (Admin Only)
+# STEP 9: ROLE MANAGEMENT (Admin Only)
 # ========================================
+# Note: /assign and /remove require ADMIN role
+# You need an admin user's accessToken to run these
 
-### 9a. Get all available roles (Public - No Auth Required)
-GET {{url}}/api/roles/all
-
-### 9b. Assign role to user (Admin Only - Requires ADMIN Token)
+### 9a. Assign Role to User (Admin Only - Requires ADMIN accessToken)
+### Example: Assign CLUB_ADMIN role to a user
 POST {{url}}/api/roles/assign?userId={{userId}}&roleEnum=CLUB_ADMIN
-Authorization: Bearer {{token}}
+Authorization: Bearer {{accessToken}}
 
-### 9c. Remove role from user (Admin Only - Requires ADMIN Token)
+### 9b. Assign Different Role (Admin Only)
+POST {{url}}/api/roles/assign?userId={{userId}}&roleEnum=TEAM
+Authorization: Bearer {{accessToken}}
+
+### 9c. Remove Role from User (Admin Only - Requires ADMIN accessToken)
 DELETE {{url}}/api/roles/remove?userId={{userId}}&roleEnum=CLUB_ADMIN
-Authorization: Bearer {{token}}
+Authorization: Bearer {{accessToken}}
+
+### 9d. Try to Assign Role as Non-Admin (Should fail - 403 Forbidden)
+POST {{url}}/api/roles/assign?userId={{userId}}&roleEnum=ADMIN
+Authorization: Bearer {{accessToken}}
+
+
+# ========================================
+# STEP 10: CHECK USER ROLES (Public - No Auth Required)
+# ========================================
+# Use these endpoints to view roles assigned to a user
+# Replace {{userId}} with the actual user ID
+
+### 10a. Get All Roles for a User
+GET {{url}}/api/roles/user/{{userId}}
+
+### 10b. Check if User has ADMIN Role
+GET {{url}}/api/roles/user/{{userId}}/has/ADMIN
+
+### 10c. Check if User has CLUB_ADMIN Role
+GET {{url}}/api/roles/user/{{userId}}/has/CLUB_ADMIN
+
+### 10d. Check if User has TEAM Role
+GET {{url}}/api/roles/user/{{userId}}/has/TEAM
+
+### 10e. Check if User has CLUB_MEMBER Role
+GET {{url}}/api/roles/user/{{userId}}/has/CLUB_MEMBER
+
+### 10f. Check if User has USER Role
+GET {{url}}/api/roles/user/{{userId}}/has/USER
+
+
+# ========================================
+# QUICK TEST SEQUENCE
+# ========================================
+# Run these in order to test complete flow:
+# 1. Health Check (Step 0)
+# 2. Register User (Step 1a)
+# 3. Login User (Step 2a) - Save tokens to variables
+# 4. Get All Roles (Step 3)
+# 5. Get User by ID (Step 5b) - Save userId to variable
+# 6. Refresh Token (Step 6a)
+# 7. Logout User (Step 7a)
+# ========================================

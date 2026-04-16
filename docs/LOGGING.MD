@@ -1,52 +1,315 @@
-# Logging
+# Logging Implementation Guide
+
+## Overview
+
+The ClubCycle application has comprehensive logging configured with LogBack. This guide explains how to use the logging system to monitor everything and track data flow across all endpoints and connections.
 
 ## Log Levels
 
-| Level     | Use For                       |
-| :-------- | ----------------------------- |
-| `TRACE` | Very detailed diagnostic info |
-| `DEBUG` | Development debugging         |
-| `INFO`  | Normal app events             |
-| `WARN`  | Unexpected but recoverable    |
-| `ERROR` | Failures that need attention  |
+| Level   | Use For                                          |
+| :------ | ------------------------------------------------ |
+| `TRACE` | Very detailed diagnostic info                    |
+| `DEBUG` | Development debugging, parameters, return values |
+| `INFO`  | Normal app events, important business operations |
+| `WARN`  | Unexpected but recoverable                       |
+| `ERROR` | Failures that need attention                     |
 
 Setting a level means that level **and above** are logged. So `INFO` logs INFO, WARN, and ERROR — but not DEBUG or TRACE.
 
-## LogBack
+## Components Implemented
 
- Logback is included by default via `spring-boot-starter`.
+### 1. LogBack Configuration (`src/main/resources/logback.xml`)
 
-### Dependency
+- Console logging for immediate feedback
+- File-based logging with rolling policies (10MB max per file, 30-day retention)
+- Separate log files for:
+  - `clubcycle-all.log` - All logs
+  - `clubcycle-error.log` - Error logs only
+  - `clubcycle-http.log` - HTTP request/response logs
 
-No extra dependency needed.
+### 2. HTTP Request/Response Logging Filter
 
-```xml
-<!-- Already included transitively -->
-<dependency>
-    <groupId>org.springframework.boot</groupId>
-    <artifactId>spring-boot-starter</artifactId>
-</dependency>
+**File**: `src/main/java/com/ClubCycle/ClubCycle/filter/HttpLoggingFilter.java`
+
+Automatically logs:
+
+- Incoming request (URI, method, parameters, headers, remote address)
+- Outgoing response (status, response time, headers)
+- Request/response metadata for monitoring
+
+**Example Output**:
+
+```
+========== INCOMING REQUEST ==========
+Request URI: /api/users
+Request Method: POST
+Remote Address: 192.168.1.1
+Request Parameters: {name=John, email=john@example.com}
+Headers: {content-type=application/json, authorization=Bearer token...}
+=====================================
+
+========== OUTGOING RESPONSE ==========
+Request URI: /api/users
+Request Method: POST
+Response Status: 201
+Response Time: 145ms
+Response Headers: {content-type=application/json}
+=======================================
 ```
 
-### Basic config
+### 3. Aspect-Oriented Programming (AOP) Logging
 
-For simple use cases, you don't even need an XML file.
-Place this in `src/main/resources/application.properties`.
+**File**: `src/main/java/com/ClubCycle/ClubCycle/util/LoggingAspect.java`
+
+Automatically intercepts and logs:
+
+- **Controller methods** - Endpoint execution time and return values
+- **Service methods** - Business logic execution with parameters and results
+- **Repository methods** - Database queries and execution time
+- **Exceptions** - All exceptions with stack traces
+
+### 4. Centralized Logging Utility
+
+**File**: `src/main/java/com/ClubCycle/ClubCycle/util/LoggerUtil.java`
+
+Helper methods for consistent logging across the application
+
+### 5. Application Configuration
+
+**File**: `src/main/resources/application.properties`
+
+Configured logging levels for all packages and components
+
+---
+
+## How to Use
+
+### Basic Usage in Your Classes
+
+```java
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+public class YourService {
+    private static final Logger logger = LoggerFactory.getLogger(YourService.class);
+
+    public void yourMethod() {
+        logger.info("This is an info log");
+        logger.debug("This is a debug log");
+        logger.warn("This is a warning log");
+        logger.error("This is an error log", new Exception());
+    }
+}
+```
+
+### Using LoggerUtil for Advanced Features
+
+```java
+import com.ClubCycle.ClubCycle.util.LoggerUtil;
+
+public class YourController {
+    private static final Logger logger = LoggerFactory.getLogger(YourController.class);
+
+    @GetMapping("/api/users/{id}")
+    public UserDto getUser(@PathVariable Long id) {
+        // Generate trace ID for this request
+        String traceId = LoggerUtil.generateTraceId();
+        LoggerUtil.setUserId(String.valueOf(id));
+
+        try {
+            LoggerUtil.logEndpointAccess(logger, "/api/users/" + id, "GET");
+
+            // Your business logic here
+            UserDto user = userService.getUserById(id);
+
+            LoggerUtil.logDataFlow(logger, "USER_RETRIEVED", user.toString());
+            return user;
+        } catch (Exception e) {
+            LoggerUtil.logError(logger, "USER_NOT_FOUND", "Failed to retrieve user", e);
+            throw e;
+        } finally {
+            LoggerUtil.clearContext();
+        }
+    }
+}
+```
+
+### Data Flow Tracking Example
+
+```java
+public class UserService {
+    private static final Logger logger = LoggerFactory.getLogger(UserService.class);
+
+    public UserDto createUser(UserDto userDto) {
+        long startTime = System.currentTimeMillis();
+
+        logger.debug("Creating user: {}", userDto.getEmail());
+        LoggerUtil.logDataFlow(logger, "USER_CREATION_START", userDto.toString());
+
+        try {
+            // Validate user
+            userRepository.save(userEntity);
+            LoggerUtil.logDataFlow(logger, "USER_SAVED_TO_DB", userEntity.getId());
+
+            // Assign roles
+            roleService.assignDefaultRoles(userEntity);
+            LoggerUtil.logDataFlow(logger, "DEFAULT_ROLES_ASSIGNED", userEntity.getId());
+
+            long duration = System.currentTimeMillis() - startTime;
+            LoggerUtil.logPerformance(logger, "CREATE_USER", duration);
+
+            return mapper.toDto(userEntity);
+        } catch (Exception e) {
+            LoggerUtil.logError(logger, "USER_CREATION_FAILED", userDto.getEmail(), e);
+            throw e;
+        }
+    }
+}
+```
+
+---
+
+## Configuration
+
+### Log Levels in `application.properties`
+
+```properties
+# Root logger level
+logging.level.root=INFO
+
+# Application-specific levels
+logging.level.com.ClubCycle.ClubCycle=DEBUG
+logging.level.com.ClubCycle.ClubCycle.controller=DEBUG
+logging.level.com.ClubCycle.ClubCycle.service=DEBUG
+logging.level.com.ClubCycle.ClubCycle.repository=DEBUG
+logging.level.com.ClubCycle.ClubCycle.filter=DEBUG
+
+# Hibernate query logging
+logging.level.org.hibernate.SQL=DEBUG
+
+# Log file configuration
+logging.file.name=logs/application.log
+logging.file.max-size=10MB
+logging.file.max-history=30
+```
+
+---
+
+## Log Output Examples
+
+### Method Execution Log (via AOP)
+
+```
+>>> CONTROLLER ENDPOINT: UserController.createUser
+    Parameters: [UserDto(email=user@example.com)]
+✓ ENDPOINT: UserController.createUser completed in 157ms
+```
+
+### Service Layer Log
+
+```
+>>> SERVICE METHOD START: UserService.getUserById
+    Parameters: [123]
+✓ SERVICE: UserService.getUserById executed in 45ms | Return: UserDto(...)
+<<< SERVICE METHOD END: UserService.getUserById
+```
+
+### Database Query Log
+
+```
+>>> DATABASE QUERY: UserRepository.findById
+    Parameters: [123]
+✓ DATABASE: UserRepository.findById executed in 12ms
+```
+
+---
+
+## Log File Locations
+
+After running the application, logs will be stored in:
+
+```
+logs/
+├── clubcycle-all.log              # All logs
+├── clubcycle-error.log            # Only errors
+├── clubcycle-http.log             # HTTP traffic
+├── clubcycle-all-2026-04-15.1.log # Archived daily logs
+└── ...
+```
+
+---
+
+## Troubleshooting
+
+### Logs Not Appearing?
+
+1. Check `application.properties` logging levels
+2. Verify `logback.xml` is in `src/main/resources/`
+3. Check that Spring AOP is enabled (aspect methods need `@Component` on aspect class)
+4. Rebuild the project: `mvn clean package`
+
+### Logs Too Verbose?
+
+Adjust levels in `application.properties`:
+
+```properties
+logging.level.com.ClubCycle.ClubCycle=INFO  # Change from DEBUG to INFO
+```
+
+### Logs Too Sparse?
+
+Enable DEBUG logging:
+
+```properties
+logging.level.com.ClubCycle.ClubCycle=DEBUG
+logging.level.org.hibernate.SQL=DEBUG
+```
+
+---
+
+## Best Practices
+
+1. **Use Loggers**: Create a logger in each class for context
+
+   ```java
+   private static final Logger logger = LoggerFactory.getLogger(YourClass.class);
+   ```
+
+2. **Log at Right Levels**:
+   - DEBUG for technical details
+   - INFO for business events
+   - ERROR for failures
+
+3. **Include Context**: Log important IDs and values
+
+   ```java
+   logger.info("User {} logged in successfully", userId);
+   ```
+
+4. **Catch and Log**: Always log exceptions
+
+   ```java
+   catch (Exception e) {
+       logger.error("Failed to process request", e);
+   }
+   ```
+
+5. **Use MDC for Tracing**: Set trace/user IDs for request tracking
+   ```java
+   LoggerUtil.setTraceId(traceId);
+   LoggerUtil.setUserId(userId);
+   ```
+
+---
+
+## Docker Logging
+
+When running in Docker, logs are available in containers:
 
 ```bash
-# Log levels
-logging.level.root=INFO
-logging.level.com.yourpackage=DEBUG
-
-# Log to a file
-logging.file.name=logs/app.log
-
-# Log pattern
-logging.pattern.console=%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n
-logging.pattern.file=%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n
+docker logs clubcycle-production-clubcycle-1
+docker logs clubcycle-production-clubcycle-1 --tail 100  # Last 100 lines
 ```
-
-### config
 
 Place this in `src/main/resources/logback-spring.xml`.
 
@@ -290,32 +553,32 @@ public class OrderService {
 
 ## Difference between LogBack and Log4j2
 
-| Topic                            | LogBack                                                                  | Log4j2                                                                          |
-| :------------------------------- | :----------------------------------------------------------------------- | :------------------------------------------------------------------------------ |
-| **Default in Spring Boot** | Yes — included out of the box via `spring-boot-starter`               | No — must exclude Logback and add `spring-boot-starter-log4j2`               |
-| **SLF4J Support**          | Native (same author as SLF4J)                                            | Supported                                                                       |
-| **Configuration File**     | `logback-spring.xml` or `logback.xml` (XML or Groovy)                | `log4j2-spring.xml` or `log4j2.xml` (XML, JSON, YAML, or Properties)        |
-| **Async Logging**          | Via `AsyncAppender` (circular buffer, size 256 by default)             | Via dedicated async loggers using LMAX Disruptor ring buffer                    |
+| Topic                      | LogBack                                                                 | Log4j2                                                                          |
+| :------------------------- | :---------------------------------------------------------------------- | :------------------------------------------------------------------------------ |
+| **Default in Spring Boot** | Yes — included out of the box via `spring-boot-starter`                 | No — must exclude Logback and add `spring-boot-starter-log4j2`                  |
+| **SLF4J Support**          | Native (same author as SLF4J)                                           | Supported                                                                       |
+| **Configuration File**     | `logback-spring.xml` or `logback.xml` (XML or Groovy)                   | `log4j2-spring.xml` or `log4j2.xml` (XML, JSON, YAML, or Properties)            |
+| **Async Logging**          | Via `AsyncAppender` (circular buffer, size 256 by default)              | Via dedicated async loggers using LMAX Disruptor ring buffer                    |
 | **Performance**            | ~1.6× faster than Log4j2 in synchronous logging (Logback benchmark)     | Faster than Logback's AsyncAppender under high load                             |
-| **Config Hot Reload**      | Supported — reloads without dropping events                             | Supported — reloads without losing any log events during updates               |
-| **Filtering**              | More fine-grained than original Log4j; can stop at WARN level            | Advanced filtering with plugin architecture                                     |
-| **Spring Profile Support** | `<springProfile>` element in `logback-spring.xml`                    | `Log4j2 Lookups` with `spring.*` prefix                                     |
-| **Security (Log4Shell)**   | Not affected                                                             | Critical vulnerability (Log4Shell) found in Dec 2021; patched in v2.17.0+       |
-| **Community / Docs**       | Larger pool of resources since it has been around longer                 | Strong but newer community                                                      |
+| **Config Hot Reload**      | Supported — reloads without dropping events                             | Supported — reloads without losing any log events during updates                |
+| **Filtering**              | More fine-grained than original Log4j; can stop at WARN level           | Advanced filtering with plugin architecture                                     |
+| **Spring Profile Support** | `<springProfile>` element in `logback-spring.xml`                       | `Log4j2 Lookups` with `spring.*` prefix                                         |
+| **Security (Log4Shell)**   | Not affected                                                            | Critical vulnerability (Log4Shell) found in Dec 2021; patched in v2.17.0+       |
+| **Community / Docs**       | Larger pool of resources since it has been around longer                | Strong but newer community                                                      |
 | **Best For**               | Most apps — simple setup, good performance, default Spring Boot support | Complex or high-performance needs like async logging or multiple config formats |
 
 ---
 
 ## Logback vs Log4j2 — Config file cheatsheet
 
-| Topic                  | Logback                   | Log4j2                                              |
-| :--------------------- | :------------------------ | :-------------------------------------------------- |
-| **File name**    | `logback-spring.xml`    | `log4j2-spring.xml`                               |
+| Topic            | Logback                 | Log4j2                                        |
+| :--------------- | :---------------------- | :-------------------------------------------- |
+| **File name**    | `logback-spring.xml`    | `log4j2-spring.xml`                           |
 | **Appender tag** | `<appender>`            | `<Appenders>` / `<Console>` / `<RollingFile>` |
-| **Logger tag**   | `<logger>`              | `<Logger>`                                        |
-| **Root tag**     | `<root>`                | `<Root>`                                          |
-| **Async**        | `AsyncAppender` wrapper | Native `<AsyncLogger>` / `<AsyncRoot>`          |
-| **Formats**      | XML, Groovy               | XML, JSON, YAML, Properties                         |
+| **Logger tag**   | `<logger>`              | `<Logger>`                                    |
+| **Root tag**     | `<root>`                | `<Root>`                                      |
+| **Async**        | `AsyncAppender` wrapper | Native `<AsyncLogger>` / `<AsyncRoot>`        |
+| **Formats**      | XML, Groovy             | XML, JSON, YAML, Properties                   |
 
 The next common step from here is **profile-based logging** (different log levels for `dev` vs `prod`). Let me know if you'd like that too.
 
