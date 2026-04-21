@@ -18,10 +18,9 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 /**
- * Event entity represents an event in the ClubCycle application.
- * 
- * @author Gemini CLI
+ * Event represents an event in the ClubCycle application.
  * @version 1.0
+ * @since 2026-04-21
  */
 @Entity
 @Table(name = "events")
