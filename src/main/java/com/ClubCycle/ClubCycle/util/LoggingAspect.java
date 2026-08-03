@@ -140,7 +140,7 @@ public class LoggingAspect {
     /**
      * Log exceptions
      */
-    @AfterThrowing(pointcut = "execution(* com.ClubCycle.ClubCycle..*(..))", throwing = "exception")
+    @AfterThrowing(pointcut = "execution(* com.ClubCycle.ClubCycle..*(..)) && !execution(* com.ClubCycle.ClubCycle.filter..*(..))", throwing = "exception")
     public void logException(JoinPoint joinPoint, Throwable exception) {
         String methodName = joinPoint.getSignature().getName();
         String className = joinPoint.getTarget().getClass().getSimpleName();
