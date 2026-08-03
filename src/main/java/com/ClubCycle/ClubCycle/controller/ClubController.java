@@ -51,7 +51,7 @@ public class ClubController {
 
     @Operation(summary = "Create a new club", description = "Register a new club.")
     @PostMapping
-    @PreAuthorize("hasRole('ADMIN') or hasRole('CLUB_ADMIN')")
+    //@PreAuthorize("hasRole('ADMIN') or hasRole('CLUB_ADMIN')")
     public ResponseEntity<ClubResponseDto> createClub(@Valid @RequestBody ClubRequestDto clubRequestDto) {
         ClubResponseDto created = clubService.createClub(clubRequestDto);
         return ResponseEntity
