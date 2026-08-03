@@ -46,23 +46,45 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
             Optional<UserEntity> userOpt = userRepository.findByUsername(username);
-            
+
             if (userOpt.isPresent() && jwtUtil.isTokenValid(token)) {
                 UserEntity user = userOpt.get();
-                
+
+                AuthenticatedUserPrincipal principal =
+                        new AuthenticatedUserPrincipal(user.getId(), user.getUsername());
+
                 UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
-                        user.getUsername(), 
-                        null, 
+                        principal,
+                        null,
                         user.getRoles().stream()
-                            .map(role -> new SimpleGrantedAuthority("ROLE_" + role.getRoleEnum().name()))
-                            .collect(Collectors.toList())
+                                .map(role -> new SimpleGrantedAuthority("ROLE_" + role.getRoleEnum().name()))
+                                .collect(Collectors.toList())
                 );
-                
+
                 authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                 SecurityContextHolder.getContext().setAuthentication(authToken);
             }
         }
         
         filterChain.doFilter(request, response);
+    }
+
+    private static final class AuthenticatedUserPrincipal implements java.security.Principal {
+        private final java.util.UUID id;
+        private final String name;
+
+        private AuthenticatedUserPrincipal(java.util.UUID id, String name) {
+            this.id = id;
+            this.name = name;
+        }
+
+        public java.util.UUID getId() {
+            return id;
+        }
+
+        @Override
+        public String getName() {
+            return name;
+        }
     }
 }

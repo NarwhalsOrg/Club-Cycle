@@ -56,13 +56,10 @@ public class ClubServiceImpl implements ClubService {
         }
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        String username;
         if (authentication == null || !authentication.isAuthenticated() || "anonymousUser".equals(authentication.getName())) {
-            // For testing purposes without authentication
-            username = "admin"; // Use default admin for unauthenticated requests
-        } else {
-            username = authentication.getName();
+            throw new BadRequestException("Authentication is required to create a club");
         }
+        String username = authentication.getName();
         UserEntity creator = userRepository.findByUsername(username)
                 .orElseThrow(() -> new ResourceNotFoundException("User", username));
 
@@ -126,7 +123,9 @@ public class ClubServiceImpl implements ClubService {
         UserEntity user = userRepository.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("User", userId));
 
-        if (club.getMembers().contains(user)) {
+        boolean alreadyMember = club.getMembers().stream()
+                .anyMatch(member -> member.getId() != null && member.getId().equals(userId));
+        if (alreadyMember) {
             throw new ConflictException("User is already a member of this club");
         }
 

@@ -107,6 +107,7 @@ public class ClubServiceImplTest {
         assertEquals(requestDto.getName(), result.name());
         verify(clubRepository).save(any());
         assertTrue(club.getMembers().contains(user));
+        SecurityContextHolder.clearContext();
     }
 
     @Test
